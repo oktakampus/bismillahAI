@@ -1,7 +1,4 @@
 <x-app-layout>
-
-
-
     <x-slot name="header">
 
         <div class="flex justify-between items-center">
@@ -11,19 +8,11 @@
                 <span class="text-indigo-600 dark:text-indigo-400">Konfigurasi</span> Persona AI
 
             </h2>
-
         </div>
-
     </x-slot>
-
-
-
     <div class="py-10 bg-gray-50 dark:bg-[#0b0f1a] min-h-screen transition-colors duration-300">
 
         <div class="max-w-4xl mx-auto px-4">
-
-           
-
             {{-- ALERT SUCCESS --}}
 
             @if(session('success'))

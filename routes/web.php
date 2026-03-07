@@ -8,80 +8,64 @@ use App\Http\Controllers\Admin\UserController;
 
 /*
 |--------------------------------------------------------------------------
-| Public
+| Public Routes
 |--------------------------------------------------------------------------
 */
-
 Route::get('/', function () {
     return view('welcome');
 });
 
 /*
 |--------------------------------------------------------------------------
-| Dashboard
+| Authenticated User System (Dashboard, Chat, & Profile)
 |--------------------------------------------------------------------------
 */
-
-// Menambahkan 'active_user' agar user nonaktif tidak bisa masuk dashboard
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'active_user'])->name('dashboard');
-
-/*
-|--------------------------------------------------------------------------
-| Profile
-|--------------------------------------------------------------------------
-*/
-
-// Menambahkan 'active_user' ke grup Profile
 Route::middleware(['auth', 'active_user'])->group(function () {
+    
+    // DASHBOARD & CHAT SYSTEM
+    Route::get('/dashboard/{id?}', [ChatController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/chat/{id}', [ChatController::class, 'index'])->name('chat.show');
+    
+    // API Route untuk mengirim pesan
+    Route::post('/chat/send', [ChatController::class, 'send'])->name('chat.send');
+
+    // FITUR BARU: Hapus Riwayat Chat
+    // Kita gunakan DELETE agar sesuai standar RESTful API
+    Route::delete('/chat/{id}', [ChatController::class, 'destroy'])->name('chat.destroy');
+
+    // PROFILE MANAGEMENT
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+/*
+|--------------------------------------------------------------------------
+| Auth Routes (Login, Register, dsb)
+|--------------------------------------------------------------------------
+*/
 require __DIR__.'/auth.php';
 
 /*
 |--------------------------------------------------------------------------
-| CHAT SYSTEM (VERSI FINAL)
+| Admin Panel System
 |--------------------------------------------------------------------------
 */
-
-// Menambahkan 'active_user' agar user nonaktif tidak bisa mengirim pesan
-Route::middleware(['auth', 'active_user'])->group(function () {
-    Route::post('/chat/send', [ChatController::class, 'send'])->name('chat.send');
-});
-
-// Menambahkan 'active_user' agar user nonaktif tidak bisa melihat halaman chat
-Route::middleware(['auth', 'active_user', 'notAdmin'])->group(function(){
-    Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
-});
-
-/*
-|--------------------------------------------------------------------------
-| ADMIN PANEL
-|--------------------------------------------------------------------------
-*/
-
-// Menambahkan 'active_user' untuk Admin (mencegah Admin nonaktif mengakses panel)
 Route::middleware(['auth', 'isAdmin', 'active_user'])
-->prefix('admin')
-->group(function(){
+    ->prefix('admin')
+    ->group(function() {
 
-    /* AI SETTINGS */
-    Route::get('/settings', [AiSettingController::class,'index']);
-    Route::post('/settings', [AiSettingController::class,'update']);
+        /* AI SETTINGS */
+        Route::get('/settings', [AiSettingController::class, 'index'])->name('admin.settings.index');
+        Route::post('/settings', [AiSettingController::class, 'update'])->name('admin.settings.update');
 
-    /* USERS CRUD */
-    Route::get('/users', [UserController::class,'index']);
-    Route::get('/users/create', [UserController::class,'create']);
-    Route::post('/users/store', [UserController::class,'store']);
-
-    Route::get('/users/{id}/edit', [UserController::class,'edit']);
-    Route::post('/users/{id}/update', [UserController::class,'update']);
-
-    Route::post('/users/{id}/delete', [UserController::class,'delete']);
-    Route::post('/users/{id}/toggle', [UserController::class,'toggle']);
-    Route::post('/users/{id}/reset-password', [UserController::class,'resetPassword']);
+        /* USERS MANAGEMENT (CRUD) */
+        Route::get('/users', [UserController::class, 'index'])->name('admin.users.index');
+        Route::get('/users/create', [UserController::class, 'create'])->name('admin.users.create');
+        Route::post('/users/store', [UserController::class, 'store'])->name('admin.users.store');
+        Route::get('/users/{id}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
+        Route::post('/users/{id}/update', [UserController::class, 'update'])->name('admin.users.update');
+        Route::post('/users/{id}/delete', [UserController::class, 'delete'])->name('admin.users.delete');
+        Route::post('/users/{id}/toggle', [UserController::class, 'toggle'])->name('admin.users.toggle');
+        Route::post('/users/{id}/reset-password', [UserController::class, 'resetPassword'])->name('admin.users.reset-password');
 });

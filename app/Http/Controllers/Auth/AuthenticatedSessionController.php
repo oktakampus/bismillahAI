@@ -22,17 +22,28 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
-    {
+public function store(LoginRequest $request): RedirectResponse
+{
+    // 1. Jalankan autentikasi bawaan (cek email & password)
     $request->authenticate();
 
-    $request->session()->regenerate();
+    // 2. Cek apakah user tersebut aktif atau tidak
+    // Ganti 'is_active' dengan nama kolom status yang abang punya di database (misal: 'status')
+    if (auth()->user()->is_active == 0) {
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-    // Menggunakan flash agar tanda ini dikirimkan ke halaman tujuan pertama kali saja
+        // Lempar kembali ke login dengan pesan error
+        return redirect('/login')->with('error', 'Maaf, akun Anda telah dinonaktifkan oleh Admin.');
+    }
+
+    // 3. Jika aktif, lanjutkan login
+    $request->session()->regenerate();
     $request->session()->flash('login_success_alert', true);
 
     return redirect()->intended(route('dashboard', absolute: false));
-    }
+}
 
     /**
      * Destroy an authenticated session.
